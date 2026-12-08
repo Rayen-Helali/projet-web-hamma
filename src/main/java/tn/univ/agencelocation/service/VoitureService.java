@@ -12,6 +12,7 @@ import tn.univ.agencelocation.repository.AgenceRepository;
 import tn.univ.agencelocation.repository.CategorieRepository;
 import tn.univ.agencelocation.repository.LocationRepository;
 import tn.univ.agencelocation.repository.VoitureRepository;
+import tn.univ.agencelocation.model.Location;
 
 @Service
 @Transactional
@@ -130,5 +131,29 @@ public class VoitureService {
                 || voiture.getCategorie() == null || voiture.getCategorie().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Données de la voiture invalides ou incomplètes");
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Location> getLocationsByVoiture(Long voitureId) {
+        if (!voitureRepository.existsById(voitureId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Voiture introuvable avec l'id : " + voitureId
+            );
+        }
+
+        return locationRepository.findByVoitureId(voitureId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Voiture> getVoituresByPrixMax(double max) {
+        if (max <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le prix maximum doit être positif"
+            );
+        }
+
+        return voitureRepository.findByPrixParJourLessThanEqual(max);
     }
 }

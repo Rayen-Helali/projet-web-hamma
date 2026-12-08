@@ -1,12 +1,13 @@
+
 package tn.univ.agencelocation.controller;
 
 import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import tn.univ.agencelocation.model.*;
+import tn.univ.agencelocation.model.Client;
+import tn.univ.agencelocation.model.Location;
 import tn.univ.agencelocation.service.ClientService;
 
 @RestController
@@ -19,43 +20,41 @@ public class ClientController {
         this.clientService = clientService;
     }
 
-    // ----- CRUD -----
-
     @GetMapping
     public List<Client> lister() {
-        return clientService.lister();
+        return clientService.getAllClients();
     }
 
     @GetMapping("/{id}")
     public Client consulter(@PathVariable Long id) {
-        return clientService.trouver(id);
+        return clientService.getClientById(id);
     }
 
     @PostMapping
     public ResponseEntity<Client> ajouter(@RequestBody Client client) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(clientService.ajouter(client));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(clientService.createClient(client));
     }
 
     @PutMapping("/{id}")
-    public Client modifier(@PathVariable Long id, @RequestBody Client client) {
-        return clientService.modifier(id, client);
+    public Client modifier(@PathVariable Long id,
+                           @RequestBody Client client) {
+        return clientService.updateClient(id, client);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
-        clientService.supprimer(id);
+        clientService.deleteClient(id);
         return ResponseEntity.noContent().build();
     }
 
-    // ----- Associations et recherches -----
-
     @GetMapping("/{id}/locations")
     public List<Location> locations(@PathVariable Long id) {
-        return clientService.locationsDuClient(id);
+        return clientService.getLocationsByClient(id);
     }
 
     @GetMapping("/recherche")
     public List<Client> rechercher(@RequestParam String nom) {
-        return clientService.rechercherParNom(nom);
+        return clientService.searchClientsByNom(nom);
     }
 }

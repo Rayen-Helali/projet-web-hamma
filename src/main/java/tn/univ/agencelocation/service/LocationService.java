@@ -14,6 +14,7 @@ import tn.univ.agencelocation.repository.ClientRepository;
 import tn.univ.agencelocation.repository.LocationRepository;
 import tn.univ.agencelocation.repository.PaiementRepository;
 import tn.univ.agencelocation.repository.VoitureRepository;
+import tn.univ.agencelocation.model.Paiement;
 
 @Service
 @Transactional
@@ -139,5 +140,58 @@ public class LocationService {
             voitureRepository.save(voiture);
         }
         locationRepository.delete(existing);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Paiement> getPaiementsByLocation(Long locationId) {
+        getLocationById(locationId);
+        return paiementRepository.findByLocationId(locationId);
+    }
+
+    public Location louer(
+            Long clientId,
+            Long voitureId,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+
+        Location location = new Location();
+
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Client introuvable avec l'id : " + clientId
+                ));
+
+        Voiture voiture = voitureRepository.findById(voitureId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Voiture introuvable avec l'id : " + voitureId
+                ));
+
+        location.setClient(client);
+        location.setVoiture(voiture);
+        location.setDateDebut(dateDebut);
+        location.setDateFin(dateFin);
+
+        return createLocation(location);
+    }
+
+    public Location annuler(Long id) {
+        Location existing = getLocationById(id);
+
+        if (!"EN_COURS".equalsIgnoreCase(existing.getStatut())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Seule une location en cours peut être annulée"
+            );
+        }
+
+        existing.setStatut("ANNULEE");
+
+        Voiture voiture = existing.getVoiture();
+        voiture.setDisponible(true);
+        voitureRepository.save(voiture);
+
+        return locationRepository.save(existing);
     }
 }

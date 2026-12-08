@@ -1,3 +1,4 @@
+
 package tn.univ.agencelocation.controller;
 
 import java.util.List;
@@ -6,7 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import tn.univ.agencelocation.model.*;
+import tn.univ.agencelocation.model.Agence;
+import tn.univ.agencelocation.model.Voiture;
 import tn.univ.agencelocation.service.AgenceService;
 
 @RestController
@@ -19,43 +21,41 @@ public class AgenceController {
         this.agenceService = agenceService;
     }
 
-    // ----- CRUD -----
-
     @GetMapping
     public List<Agence> lister() {
-        return agenceService.lister();
+        return agenceService.getAllAgences();
     }
 
     @GetMapping("/{id}")
     public Agence consulter(@PathVariable Long id) {
-        return agenceService.trouver(id);
+        return agenceService.getAgenceById(id);
     }
 
     @PostMapping
     public ResponseEntity<Agence> ajouter(@RequestBody Agence agence) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(agenceService.ajouter(agence));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(agenceService.createAgence(agence));
     }
 
     @PutMapping("/{id}")
-    public Agence modifier(@PathVariable Long id, @RequestBody Agence agence) {
-        return agenceService.modifier(id, agence);
+    public Agence modifier(@PathVariable Long id,
+                           @RequestBody Agence agence) {
+        return agenceService.updateAgence(id, agence);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
-        agenceService.supprimer(id);
+        agenceService.deleteAgence(id);
         return ResponseEntity.noContent().build();
     }
 
-    // ----- Associations et recherches -----
-
     @GetMapping("/{id}/voitures")
     public List<Voiture> voitures(@PathVariable Long id) {
-        return agenceService.voituresDeLAgence(id);
+        return agenceService.getVoituresByAgence(id);
     }
 
     @GetMapping("/recherche")
     public List<Agence> rechercher(@RequestParam String ville) {
-        return agenceService.rechercherParVille(ville);
+        return agenceService.getAgencesByVille(ville);
     }
 }

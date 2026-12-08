@@ -11,6 +11,6 @@ public interface VoitureRepository extends JpaRepository<Voiture, Long> {
     List<Voiture> findByDisponibleTrue();
     List<Voiture> findByAgenceId(Long agenceId);
     List<Voiture> findByCategorieId(Long categorieId);
-    List<Voiture> findByAgence(Long agenceId);
     List<Voiture> findByMarque(String marque);
+    List<Voiture> findByPrixParJourLessThanEqual(double max);
 }
